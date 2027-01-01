@@ -4,7 +4,7 @@ This page belongs to [`FieldLayout`](@ref) and [`field_view`](@ref).
 
 A code such as `prop:layout` on this page is the label of the same statement in the note
 *Three-dimensional MHD equilibria with nested surfaces: definitions and derivations*, section
-`sec:layout`. The note is not public. It treats ``\mathbb K = \mathbb R`` and a function ``W`` of class
+`sec:layout`. The note is not public. It treats real coefficients and a function ``W`` of class
 ``C^2``, and writes ``F`` and ``n`` for ``K`` and ``N``.
 
 ## The direct sum
