@@ -1,0 +1,7 @@
+name = "FunctionSpacesBase"
+uuid = "6ecdfe92-e656-4c08-bdcf-8bda8ea3b108"
+version = "0.1.0"
+authors = ["Michael Kraus"]
+
+[compat]
+julia = "1.12"

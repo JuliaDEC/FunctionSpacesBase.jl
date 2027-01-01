@@ -1,0 +1,9 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+FunctionSpacesBase = "6ecdfe92-e656-4c08-bdcf-8bda8ea3b108"
+
+[sources]
+FunctionSpacesBase = {path = ".."}
+
+[compat]
+Documenter = "1"

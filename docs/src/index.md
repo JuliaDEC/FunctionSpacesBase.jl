@@ -1,0 +1,5 @@
+# FunctionSpacesBase
+
+```@docs
+FunctionSpacesBase
+```
