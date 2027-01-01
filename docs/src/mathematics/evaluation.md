@@ -103,14 +103,17 @@ test. The tolerance is relative to the norms of the terms. Where the terms of
 smaller difference and can pass in a low precision.
 
 [`FunctionSpacesBase.interface_violations`](@ref) evaluates both sides for one fixed choice. It
-also tests three properties that the identity does not see:
+also tests four properties that the identity does not see:
 
 - **Overwriting.** The arrays `u[k]` start with `NaN`. An entry that the table does not write, or to
   which it adds, is still `NaN` afterwards.
 - **Operators.** Each operator alone gives the same values as in the list.
 - **Adding.** The dual assembled onto the vector ``s = (1 + \lvert\bar c\rvert)\,c`` is
   ``s + \bar c``. A table that loses ``s`` leaves a difference of the size of ``s``, which grows with
-  ``\bar c`` and therefore stays above the tolerance for a dual of any size.
+  ``\bar c`` and therefore stays above the tolerance also for a large dual, as long as the norms of
+  ``s`` and ``\bar c`` do not overflow.
+- **Inputs.** The coefficients ``c`` and the arrays ``w_k`` are the same numbers before and after a
+  call.
 
 ## What is proved, measured and assumed
 

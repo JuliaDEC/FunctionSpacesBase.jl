@@ -47,7 +47,8 @@ nothing # hide
 
 An operator is a tuple with one derivative order per variable, so `(0,)` is the value here and `(1,)`
 the first derivative. The evaluation overwrites each `u[k]`. The dual uses the transposed matrices
-and *adds* to `c̄`, so that a caller can assemble several terms:
+and *adds* to `c̄`, so that a caller can assemble several terms. Neither function changes its input,
+`c` or `u`:
 
 ```@example extending
 function FunctionSpacesBase.eval_and_derivs!(u, t::PowersTable, c, ops)

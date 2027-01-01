@@ -1,7 +1,8 @@
 - **The interface of a basis and its table.** `AbstractFieldBasis` and `AbstractBasisTable` with
   `ndofs`, `tabulate`, `eval_and_derivs!`, `assemble_dual!` and `prolong!` let a solver use any basis.
   An operator is a tuple of derivative orders. `FunctionSpacesBase.interface_violations(table, ops)`
-  tests a table against the contract, and `prolong!` refuses two kinds of basis without a method of
+  tests a table against the contract, which includes that a table leaves its inputs unchanged, and
+  `prolong!` refuses two kinds of basis without a method of
   their own with an `ArgumentError`.
 - **Layouts of several fields in one vector.** `FieldSpace`, `MultiFieldSpace` and `FieldLayout` place
   fields of any ranks in one vector. `field_view` returns one field as an array that shares memory with

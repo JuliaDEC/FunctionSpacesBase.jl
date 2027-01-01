@@ -179,6 +179,8 @@ coefficients `c`, for every `k`.
 a tuple of derivative orders, one per variable: `(0, 0)` is the value and `(1, 0)` the first
 derivative in the first variable. The caller chooses the list. The transposed map is
 [`assemble_dual!`](@ref).
+
+A method leaves `c` unchanged. A table whose transform destroys its input works on a copy.
 """
 function eval_and_derivs! end
 
@@ -188,6 +190,9 @@ function eval_and_derivs! end
 Add ``\\sum_k E(\\mathrm{ops}_k)^\\top u_k`` to `c̄`, where ``E(\\mathrm{op})`` is the matrix of
 the evaluation by [`eval_and_derivs!`](@ref). It is the transpose, also for a complex element type,
 and not the adjoint.
+
+A method leaves every array of `u` unchanged. A table whose transform destroys its input works on a
+copy.
 """
 function assemble_dual! end
 
@@ -245,18 +250,19 @@ tests of a basis package contain `@test isempty(interface_violations(table, ops)
 |:--|:--|:--|
 | `:eval_and_derivs!` | `:overwrite` | `u` keeps a part of its old content |
 | `:eval_and_derivs!` | `:operators` | an operator gives other values alone than in the list |
+| `:eval_and_derivs!` | `:input` | the coefficients `c` change |
 | `:assemble_dual!` | `:transpose` | ``\\sum_k w_k^\\top E(\\mathrm{ops}_k)c \\ne \\bar c^\\top c`` for the dual ``\\bar c`` of ``w`` |
 | `:assemble_dual!` | `:adds` | the result is not added to the old content of `c̄` |
+| `:assemble_dual!` | `:input` | an array of `u` changes |
 
-Each comparison has the tolerance `100 * eps`, relative to the norms of the compared terms. The test
-uses one fixed vector of coefficients and one fixed array of values per operator, and the table gets
-copies of them. These faults can pass:
+The comparison of the inputs is exact. Each other comparison has the tolerance `100 * eps`, relative
+to the norms of the compared terms. The test uses one fixed vector of coefficients and one fixed
+array of values per operator, and the table gets copies of them. These faults can pass:
 
 - a table that evaluates a wrong function and assembles its transpose, because the test does not know
   the basis functions;
 - a small error of the transpose, where the terms of ``w_k^\\top E(\\mathrm{ops}_k)c`` nearly cancel.
-  An error of 1 % can pass in `Float32`, so test a table in `Float64` too;
-- a change of the input `c` or `u` by the table.
+  An error of 1 % can pass in `Float32`, so test a table in `Float64` too.
 
 Throws an `ArgumentError` if the element type of the table is not a concrete floating-point type, or
 if `ops` is empty or an entry of it is not a tuple of derivative orders, one per variable of the
@@ -287,6 +293,10 @@ function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where
             report(:eval_and_derivs!, :operators, "$op gives other values alone than in the list")
     end
 
+    given = copy(c)
+    eval_and_derivs!(map(zero, u), table, given, ops)
+    given == c || report(:eval_and_derivs!, :input, "the coefficients c change")
+
     c̄ = dual_onto(zero(c), table, w, ops)
     left, right = sum(map(pairing, w, u)), pairing(c̄, c)
     scale = sum(map((a, b) -> norm(a) * norm(b), w, u)) + norm(c̄) * norm(c)
@@ -298,5 +308,9 @@ function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where
     again = dual_onto(old, table, w, ops)
     norm(again - old - c̄) ≤ tolerance * (norm(old) + norm(c̄)) ||
         report(:assemble_dual!, :adds, "the result is not added to the old content of c̄")
+
+    given = map(copy, w)
+    assemble_dual!(zero(c), table, given, ops)
+    given == w || report(:assemble_dual!, :input, "an array of u changes")
     return found
 end

@@ -12,6 +12,10 @@ integers that are not negative. The caller chooses the list of operators.
 [`assemble_dual!`](@ref) adds to its output, so the caller sets `c̄` to zero first. A name with an
 overbar, such as `c̄`, is a dual vector: a gradient in the quantity without the bar.
 
+**Inputs.** [`eval_and_derivs!`](@ref) leaves `c` unchanged, and [`assemble_dual!`](@ref) leaves `u`
+unchanged, so a caller can use them again without a copy. A table with a transform that destroys its
+input, such as some transforms from complex to real numbers, keeps a work array.
+
 **Transpose and adjoint.** [`assemble_dual!`](@ref) applies the transpose ``E^\top``, without a
 conjugation. [`FunctionSpacesBase.restrict`](@ref) and [`FunctionSpacesBase.coordinates`](@ref)
 apply the adjoint ``E^*``. The two agree for real numbers.
