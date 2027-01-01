@@ -28,8 +28,8 @@ abstract type AbstractBasisTable{T, D} end
 The space of the coefficients of one field, as an array with the element type `T`. `D` is the
 number of variables of the field.
 
-A subtype has a method of `size`, the shape of the array of coefficients. The methods of `eltype`,
-`length` and [`ndofs`](@ref) follow from it, and [`MultiFieldSpace`](@ref) accepts the subtype.
+A subtype has a method of `size`, the shape of the array of coefficients. The methods of `length` and
+[`ndofs`](@ref) use it, `eltype` is `T`, and [`MultiFieldSpace`](@ref) accepts the subtype.
 """
 abstract type AbstractFieldSpace{T, D} end
 

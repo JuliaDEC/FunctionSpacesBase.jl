@@ -129,6 +129,6 @@ end
     c = extend(S, y)
     gradient = ForwardDiff.gradient(z -> energy(extend(S, z)), y)
     @test isapprox(restrict(S, sum(abs2, c) * c + b), gradient; rtol = 50 * eps())
-    # The gradient in the coefficients alone is not enough: one wrong term exceeds the bound.
+    # The control: without the term b the difference exceeds the bound.
     @test !isapprox(restrict(S, sum(abs2, c) * c), gradient; rtol = 50 * eps())
 end
