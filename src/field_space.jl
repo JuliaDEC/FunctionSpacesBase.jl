@@ -14,7 +14,7 @@ variables is the rank of the shape.
 for the second form.
 
 `T` is a concrete floating-point type, real or complex. `shape` is a tuple of one or more sizes, and
-a size can be 0. The constructor throws an `ArgumentError` for any other `T` or `shape`, and a
+a size can be 0. The constructor throws an `ArgumentError` for any other `T` or any other tuple, and a
 `DimensionMismatch` if the shape does not have `ndofs(basis)` entries.
 
 ```jldoctest

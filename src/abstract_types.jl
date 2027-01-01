@@ -252,7 +252,8 @@ uses one fixed vector of coefficients and one fixed array of values per operator
 the basis functions: a table that evaluates a wrong function, and assembles its transpose, passes.
 
 Throws an `ArgumentError` if the element type of the table is not a concrete floating-point type, or
-if `ops` is not a tuple of derivative orders, one per variable of the table.
+if `ops` is empty or an entry of it is not a tuple of derivative orders, one per variable of the
+table.
 """
 function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where {T, D}
     check_eltype("interface_violations", T)

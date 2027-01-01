@@ -61,7 +61,7 @@ kinds(t, ops = OPS) = [v.kind for v in interface_violations(t, ops)]
     end
 
     # Each fault gives its own kind and no other, except that the dual of a table which evaluates
-    # the wrong operators is not the transpose of its evaluation.
+    # the wrong operators, or skips a point, is not the transpose of its evaluation.
     @testset "a faulty table" begin
         @test kinds(with_fault(t, :accumulates)) == [:overwrite]
         @test kinds(with_fault(t, :skips_last)) == [:overwrite, :transpose]

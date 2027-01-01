@@ -1,4 +1,4 @@
-# Two small bases, and a table that can hold one fault.
+# Two small bases, a table that can hold one fault, and a table that is given by a matrix.
 
 # The monomials x^a y^b with a ≤ degrees[1] and b ≤ degrees[2]; a runs first.
 struct Monomials{T} <: AbstractFieldBasis{T, 2}

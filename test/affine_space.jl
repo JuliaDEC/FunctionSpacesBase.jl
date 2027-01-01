@@ -70,7 +70,8 @@ end
     # |EᵀE - 1| is 2δ for a column of the length 1 + δ.
     column(δ) = reshape(T[1 + δ, 0], 2, 1)
     @test AffineSpace(column(16 * eps(T)), zeros(T, 2)) isa AffineSpace{T}
-    @test_throws ArgumentError AffineSpace(column(64 * eps(T)), zeros(T, 2))
+    @test_throws r"^ArgumentError: AffineSpace: the columns of E are not orthonormal" AffineSpace(
+        column(64 * eps(T)), zeros(T, 2))
 end
 
 @testset "element types" begin
@@ -115,7 +116,8 @@ end
         @test_throws DimensionMismatch f(S, ones(n + wrong))
     end
     @test_throws MethodError extend(S, ones(4, 1))
-    @test_throws ArgumentError AffineSpace([1.0 0.0; 0.0 1.0], OffsetVector([0.0, 0.0], -1))
+    @test_throws r"^ArgumentError: offset arrays are not supported" AffineSpace(
+        [1.0 0.0; 0.0 1.0], OffsetVector([0.0, 0.0], -1))
     @test all(isnan, extend(S, [NaN, 0, 0, 0]))
     @test any(isnan, coordinates(S, [Inf; zeros(6)])) ||
           any(isinf, coordinates(S, [Inf; zeros(6)]))
