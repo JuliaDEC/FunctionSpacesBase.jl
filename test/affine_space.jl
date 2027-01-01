@@ -78,7 +78,8 @@ end
     refused = r"^ArgumentError: AffineSpace: the element type"
     @test_throws refused AffineSpace([1 0; 0 1], [0, 0])
     @test_throws refused AffineSpace(Real[1 0; 0 1], Real[0, 0])
-    @test_throws MethodError AffineSpace([1.0 0.0; 0.0 1.0], [0.0f0, 0.0f0])
+    @test_throws r"^MethodError: no method matching .*AffineSpace\(::Matrix\{Float64\}, ::Vector\{Float32\}\)" AffineSpace(
+        [1.0 0.0; 0.0 1.0], [0.0f0, 0.0f0])
 end
 
 @testset "no unknowns, no conditions, and no coefficients" begin
@@ -110,12 +111,17 @@ end
 
 @testset "vectors of a wrong length, and non-finite entries" begin
     S = AffineSpace(orthonormal_columns(Float64, 7, 4), wave(Float64, 7, 2))
-    for (f, n) in ((extend, 4), (embed, 4), (restrict, 7), (coordinates, 7)),
-        wrong in (-1, 1)
+    # The product of a matrix and a vector, and the difference of two vectors, refuse the length.
+    product = r"^DimensionMismatch: incompatible dimensions for matrix multiplication"
+    difference = r"^DimensionMismatch: a has size"
+    cases = ((extend, 4, product), (embed, 4, product), (restrict, 7, product),
+        (coordinates, 7, difference))
+    for (f, n, message) in cases, wrong in (-1, 1)
 
-        @test_throws DimensionMismatch f(S, ones(n + wrong))
+        @test_throws message f(S, ones(n + wrong))
     end
-    @test_throws MethodError extend(S, ones(4, 1))
+    @test_throws r"^MethodError: no method matching .*extend\(.*, ::Matrix\{Float64\}\)" extend(
+        S, ones(4, 1))
     @test_throws r"^ArgumentError: offset arrays are not supported" AffineSpace(
         [1.0 0.0; 0.0 1.0], OffsetVector([0.0, 0.0], -1))
     @test all(isnan, extend(S, [NaN, 0, 0, 0]))
