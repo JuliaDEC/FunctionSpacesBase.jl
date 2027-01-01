@@ -26,18 +26,35 @@ end
 FunctionSpacesBase.ndofs(t::MonomialTable) = ndofs(t.basis)
 Base.size(t::MonomialTable) = (length(t.x), length(t.y))
 
-# A correct table of functions of one variable, given by the matrix of their values. It serves the
-# operator (0,) only.
+# A table of functions of one variable, given by the matrix E of their values. It serves the operator
+# (0,) only. The dual uses the transpose of F, and the table is correct for F = E.
 struct MatrixTable{T} <: AbstractBasisTable{T, 1}
     E::Matrix{T}
+    F::Matrix{T}
 end
+MatrixTable{T}(E) where {T} = MatrixTable{T}(E, E)
 FunctionSpacesBase.ndofs(t::MatrixTable) = size(t.E, 2)
 Base.size(t::MatrixTable) = (size(t.E, 1),)
 function FunctionSpacesBase.eval_and_derivs!(u::Tuple, t::MatrixTable, c, ops::Tuple)
     foreach(v -> v .= t.E * c, u)
 end
 function FunctionSpacesBase.assemble_dual!(c̄, t::MatrixTable, u::Tuple, ops::Tuple)
-    foreach(v -> c̄ .+= transpose(t.E) * v, u)
+    foreach(v -> c̄ .+= transpose(t.F) * v, u)
+end
+
+# The results of `table`, but both functions set their input to zero, as a transform in place can do.
+struct ChangesInput{T, D, S <: AbstractBasisTable{T, D}} <: AbstractBasisTable{T, D}
+    table::S
+end
+FunctionSpacesBase.ndofs(t::ChangesInput) = ndofs(t.table)
+Base.size(t::ChangesInput) = size(t.table)
+function FunctionSpacesBase.eval_and_derivs!(u::Tuple, t::ChangesInput, c, ops::Tuple)
+    eval_and_derivs!(u, t.table, c, ops)
+    fill!(c, 0)
+end
+function FunctionSpacesBase.assemble_dual!(c̄, t::ChangesInput, u::Tuple, ops::Tuple)
+    assemble_dual!(c̄, t.table, u, ops)
+    foreach(v -> fill!(v, 0), u)
 end
 
 # The derivative of order d of x^a.
@@ -70,6 +87,7 @@ end
 function FunctionSpacesBase.assemble_dual!(c̄, t::MonomialTable{T, fault}, u::Tuple,
         ops::Tuple) where {T, fault}
     fault === :overwrites && fill!(c̄, 0)
+    fault === :overwrites_first && (c̄[1] = 0)
     for (v, op) in zip(u, fault === :reverses_dual ? reverse(ops) : ops)
         E = evaluation_matrix(t, op)
         Eᵀ = fault === :adjoint ? adjoint(E) : transpose(E)

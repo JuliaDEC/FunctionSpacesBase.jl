@@ -97,7 +97,10 @@ Both sides are the same double sum in another order. Let a table assemble
 ``\sum_k (E(\alpha_k)^\top + \Delta_k^\top) w_k`` in place of the transpose. Then the two sides differ by
 ``\sum_k w_k^\top \Delta_k c``. This is a polynomial in the entries of ``c`` and ``w``. If some
 ``\Delta_k`` is not zero, it is not the zero polynomial, and its zeros have measure zero. One vector in
-general position therefore finds the fault, as long as the difference exceeds the round-off.
+general position therefore finds the fault, as long as the difference exceeds the tolerance of the
+test. The tolerance is relative to the norms of the terms. Where the terms of
+``\sum_k w_k^\top E(\alpha_k) c`` nearly cancel, a small relative error of the dual gives an even
+smaller difference and can pass in a low precision.
 
 [`FunctionSpacesBase.interface_violations`](@ref) evaluates both sides for one fixed choice. It
 also tests three properties that the identity does not see:
@@ -105,7 +108,9 @@ also tests three properties that the identity does not see:
 - **Overwriting.** The arrays `u[k]` start with `NaN`. An entry that the table does not write, or to
   which it adds, is still `NaN` afterwards.
 - **Operators.** Each operator alone gives the same values as in the list.
-- **Adding.** The dual assembled onto a vector ``s \ne 0`` is ``s + \bar c``.
+- **Adding.** The dual assembled onto the vector ``s = (1 + \lvert\bar c\rvert)\,c`` is
+  ``s + \bar c``. A table that loses ``s`` leaves a difference of the size of ``s``, which grows with
+  ``\bar c`` and therefore stays above the tolerance for a dual of any size.
 
 ## What is proved, measured and assumed
 

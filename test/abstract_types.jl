@@ -78,6 +78,32 @@ kinds(t, ops = OPS) = [v.kind for v in interface_violations(t, ops)]
         @test kinds(with_fault(t, :overwrites), ((3, 0),)) == [:adds]
     end
 
+    # The first entry of the dual is smaller than 100 eps(Float32) times its norm. The loss of the old
+    # content has to show beside the whole dual, and the loss of its first entry too.
+    @testset "a large dual" begin
+        points = T.(range(0, 5, 8))
+        large = tabulate(Monomials{T}((5, 5)), (points, points))
+        @test isempty(interface_violations(large, OPS))
+        @test kinds(with_fault(large, :overwrites)) == [:adds]
+        @test kinds(with_fault(large, :overwrites_first)) == [:adds]
+    end
+
+    # For one point and one coefficient the scale of the comparison is 2|wEc|, so a relative fault δ
+    # of the dual is reported above δ = 200 eps.
+    @testset "the tolerance" begin
+        E = fill(T(3) / 7, 1, 1)
+        faulty(n) = MatrixTable{T}(E, (1 + n * eps(real(T))) * E)
+        @test isempty(interface_violations(faulty(100), ((0,),)))
+        @test kinds(faulty(300), ((0,),)) == [:transpose]
+    end
+
+    # A change of the input by one call does not enter the next comparison.
+    @testset "a table that changes its input" begin
+        @test isempty(interface_violations(ChangesInput(t), OPS))
+        @test kinds(ChangesInput(with_fault(t, :scaled))) == [:transpose]
+        @test kinds(ChangesInput(with_fault(t, :overwrites))) == [:adds]
+    end
+
     @testset "the report" begin
         for (fault, f) in (:accumulates => :eval_and_derivs!, :first_operator =>
             :eval_and_derivs!,

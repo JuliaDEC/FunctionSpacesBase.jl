@@ -218,17 +218,18 @@ is_count(n) = n isa Integer && !(n isa Bool) && 0 ≤ n ≤ typemax(Int)
 # The sum of the products without a conjugation, so that it pairs a matrix with its transpose.
 pairing(a, b) = sum(a .* b)
 
-# The values of the operators, written over arrays that are filled with `old`.
+# The values of the operators, written over arrays that are filled with `old`. The table gets a copy of
+# `c`, so that a table that changes its input does not change the next comparison.
 function values_over(old, table::AbstractBasisTable{T}, c, ops) where {T}
     u = map(_ -> fill(T(old), size(table)), ops)
-    eval_and_derivs!(u, table, c, ops)
+    eval_and_derivs!(u, table, copy(c), ops)
     return u
 end
 
-# The dual of `u`, assembled onto a copy of `old`.
+# The dual of `u`, assembled onto a copy of `old`. The table gets copies of the arrays of `u`.
 function dual_onto(old, table, u, ops)
     c̄ = copy(old)
-    assemble_dual!(c̄, table, u, ops)
+    assemble_dual!(c̄, table, map(copy, u), ops)
     return c̄
 end
 
@@ -248,8 +249,14 @@ tests of a basis package contain `@test isempty(interface_violations(table, ops)
 | `:assemble_dual!` | `:adds` | the result is not added to the old content of `c̄` |
 
 Each comparison has the tolerance `100 * eps`, relative to the norms of the compared terms. The test
-uses one fixed vector of coefficients and one fixed array of values per operator. It does not know
-the basis functions: a table that evaluates a wrong function, and assembles its transpose, passes.
+uses one fixed vector of coefficients and one fixed array of values per operator, and the table gets
+copies of them. These faults can pass:
+
+- a table that evaluates a wrong function and assembles its transpose, because the test does not know
+  the basis functions;
+- a small error of the transpose, where the terms of ``w_k^\\top E(\\mathrm{ops}_k)c`` nearly cancel.
+  An error of 1 % can pass in `Float32`, so test a table in `Float64` too;
+- a change of the input `c` or `u` by the table.
 
 Throws an `ArgumentError` if the element type of the table is not a concrete floating-point type, or
 if `ops` is empty or an entry of it is not a tuple of derivative orders, one per variable of the
@@ -286,8 +293,10 @@ function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where
     abs(left - right) ≤ tolerance * scale ||
         report(:assemble_dual!, :transpose, "wᵀEc = $left, but (Eᵀw)ᵀc = $right")
 
-    again = dual_onto(c, table, w, ops)
-    norm(again - c - c̄) ≤ tolerance * (norm(c) + norm(c̄)) ||
+    # The old content grows with the dual, so that its loss is not hidden by the tolerance.
+    old = (1 + norm(c̄)) * c
+    again = dual_onto(old, table, w, ops)
+    norm(again - old - c̄) ≤ tolerance * (norm(old) + norm(c̄)) ||
         report(:assemble_dual!, :adds, "the result is not added to the old content of c̄")
     return found
 end
