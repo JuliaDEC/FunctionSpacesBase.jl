@@ -301,8 +301,9 @@ function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where
 
     c̄ = dual_onto(zero(c), table, w, ops)
     left, right = sum(map(pairing, w, u)), pairing(c̄, c)
-    scale = sum(map((a, b) -> norm(a) * norm(b), w, u)) + norm(c̄) * norm(c)
-    abs(left - right) ≤ tolerance * scale ||
+    bound = sum(map((a, b) -> (tolerance * norm(a)) * norm(b), w, u)) +
+            (tolerance * norm(c̄)) * norm(c)
+    abs(left - right) ≤ bound ||
         report(:assemble_dual!, :transpose, "wᵀEc = $left, but (Eᵀw)ᵀc = $right")
 
     # The old content grows with the dual, so that its loss is not hidden by the tolerance.

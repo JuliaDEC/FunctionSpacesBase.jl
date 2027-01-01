@@ -18,7 +18,9 @@ input, such as some transforms from complex to real numbers, keeps a work array.
 
 **Transpose and adjoint.** [`assemble_dual!`](@ref) applies the transpose ``E^\top``, without a
 conjugation. [`FunctionSpacesBase.restrict`](@ref) and [`FunctionSpacesBase.coordinates`](@ref)
-apply the adjoint ``E^*``. The two agree for real numbers.
+apply the adjoint ``E^*``. The two agree for real numbers. For complex numbers, conjugate a
+holomorphic derivative from `assemble_dual!` before passing it to `restrict` — for example,
+`FunctionSpacesBase.restrict(conj(c̄), space)` for a real-inner-product gradient.
 
 **Quadrature weights.** No function of this package multiplies with a quadrature weight. The caller
 puts the weights into the values that [`assemble_dual!`](@ref) gets.
@@ -27,9 +29,11 @@ puts the weights into the values that [`assemble_dual!`](@ref) gets.
 Euclidean norm of the coefficients. That is not the ``L^2`` norm of the function, unless the basis
 is orthonormal.
 
-**Element types.** A space has one concrete floating-point type, real or complex. The maps of an
-[`AffineSpace`](@ref) and the views of a layout also accept a vector of another element type, such as
-dual numbers for automatic differentiation.
+**Element types.** Each [`FieldSpace`](@ref) and [`AffineSpace`](@ref) has one concrete
+floating-point type, real or complex; custom [`AbstractFieldSpace`](@ref) subtypes and a
+[`MultiFieldSpace`](@ref) wrapping them are not restricted by this package to floating-point types.
+The maps of an [`AffineSpace`](@ref) and the views of a layout also accept a vector of another
+element type, such as dual numbers for automatic differentiation.
 
 **Angles, mode numbers and units.** This package contains none. The packages of the bases and of the
 coordinate maps define the period of an angle, the factors ``2\pi`` and the signs of mode numbers.
