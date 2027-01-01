@@ -3,6 +3,11 @@
 This page belongs to [`AffineSpace`](@ref) and its maps. ``\mathbb K`` is ``\mathbb R`` or
 ``\mathbb C``, ``\langle a, b\rangle = a^*b`` is the Euclidean product, and ``|a|`` its norm.
 
+A code such as `prop:affine` on this page is the label of the same statement in the note
+*Three-dimensional MHD equilibria with nested surfaces: definitions and derivations*, section
+`sec:affine`. The note is not public. It treats ``\mathbb K = \mathbb R`` and writes
+``\mathsf C, d, \mathsf P, z`` for ``B, b, E, y``.
+
 ## From conditions to unknowns
 
 Let ``B \in \mathbb K^{p\times n}`` and ``b \in \mathbb K^p``. The coefficients that satisfy the conditions
@@ -15,7 +20,7 @@ are
 **Assumption.** The conditions do not contradict each other: there is a ``c_0`` with ``Bc_0 = b``.
 
 Let the columns of ``E \in \mathbb K^{n\times m}`` be an orthonormal basis of ``\ker B``, so that
-``E^*E = I``. Then
+``E^*E = I``. Then (`prop:affine` (1))
 
 ```math
 \mathcal A = \{\,c_0 + Ey : y \in \mathbb K^m\,\}.
@@ -29,14 +34,14 @@ The conditions may be redundant: ``m = n - \operatorname{rank} B``. Another choi
 
 ## The four maps
 
-**Extension**, ``y \mapsto c_0 + Ey``. By the statement above it reaches every point of
+**Extension**, ``y \mapsto c_0 + Ey`` (`prop:affine` (1)). By the statement above it reaches every point of
 ``\mathcal A``. It is injective, because ``E^*E = I``.
 
-**Embedding**, ``v \mapsto Ev``. It is the derivative of the extension:
+**Embedding**, ``v \mapsto Ev``. It is the derivative of the extension (`prop:affine` (3)):
 ``\bigl(c_0 + E(y + tv)\bigr) - \bigl(c_0 + Ey\bigr) = tEv``. A change of the coefficients satisfies the
 homogeneous conditions ``BEv = 0``, so it does not contain ``c_0``.
 
-**Restriction**, ``\bar c \mapsto E^*\bar c``. It is the adjoint of the embedding:
+**Restriction**, ``\bar c \mapsto E^*\bar c``. It is the adjoint of the embedding (`prop:affine` (3)):
 
 ```math
 \langle Ev, \bar c\rangle = v^*E^*\bar c = \langle v, E^*\bar c\rangle .
@@ -44,7 +49,7 @@ homogeneous conditions ``BEv = 0``, so it does not contain ``c_0``.
 
 **Coordinates**, ``c \mapsto E^*(c - c_0)``. For ``c = c_0 + Ey`` it returns ``E^*Ey = y``, so it
 inverts the extension on ``\mathcal A``. For any other ``c`` it gives the nearest point of
-``\mathcal A``:
+``\mathcal A`` (`prop:affine` (2)):
 
 *Proof.* Let ``y = E^*(c - c_0)`` and ``r = c - c_0 - Ey``. Then ``E^*r = E^*(c - c_0) - y = 0``. For any
 ``z \in \mathbb K^m``,
@@ -70,7 +75,7 @@ with
 ```
 
 A solver minimises ``w(y) = W(c_0 + Ey)``. A change ``v`` of the unknowns changes the coefficients by
-``\delta c = Ev``, so with ``c = c_0 + Ey``
+``\delta c = Ev``, so with ``c = c_0 + Ey`` (`prop:constrained` (1))
 
 ```math
 \frac{\mathrm d}{\mathrm dt} w(y + tv)\Big|_{t=0}
@@ -88,7 +93,7 @@ This is [`FunctionSpacesBase.restrict`](@ref) of the gradient in the coefficient
 
 The matrix ``E`` of the conditions and the matrices ``E(\alpha_k)`` of the evaluation are different
 objects. In the real case, where ``W`` has the second derivative ``H``, one more derivative of the gradient
-gives the second derivative ``E^\top H E`` of ``w``.
+gives the second derivative ``E^\top H E`` of ``w`` (`prop:constrained` (1)).
 
 **A stationary point.** ``\nabla w(y) = 0`` does not say that ``\nabla W(c) = 0``. It says that
 ``\nabla W(c)`` is orthogonal to the range of ``E``, which is ``\ker B``. The orthogonal complement of
@@ -99,7 +104,7 @@ gives the second derivative ``E^\top H E`` of ``w``.
 ```
 
 These are the Lagrange multipliers of the conditions. The stationary points of ``w`` are therefore the
-stationary points of ``W`` under the conditions ``Bc = b``.
+stationary points of ``W`` under the conditions ``Bc = b`` (`prop:constrained` (2)).
 
 ## Round-off
 
