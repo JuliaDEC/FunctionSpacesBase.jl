@@ -32,23 +32,23 @@ struct FieldSpace{T, D, R, BT <: Union{Nothing, AbstractFieldBasis{T, D}}} <:
     function FieldSpace(b::AbstractFieldBasis{T, D}, shape::Tuple = (ndofs(b),)) where {
             T, D}
         check_eltype("FieldSpace", T)
-        s = checked_shape(shape)
-        prod(s) == ndofs(b) || throw(DimensionMismatch(
-            "FieldSpace: the shape $s has $(prod(s)) entries, the basis $(ndofs(b)) coefficients"))
-        return new{T, D, length(s), typeof(b)}(b, s)
+        check_shape(shape)
+        prod(shape) == ndofs(b) || throw(DimensionMismatch(
+            "FieldSpace: the shape $shape has $(prod(shape)) entries, the basis $(ndofs(b)) coefficients"))
+        return new{T, D, length(shape), typeof(b)}(b, shape)
     end
 
     function FieldSpace{T}(shape::Tuple) where {T}
         check_eltype("FieldSpace", T)
-        s = checked_shape(shape)
-        return new{T, length(s), length(s), Nothing}(nothing, s)
+        check_shape(shape)
+        return new{T, length(shape), length(shape), Nothing}(nothing, shape)
     end
 end
 
-function checked_shape(shape)
+function check_shape(shape)
     !isempty(shape) && all(is_count, shape) && prod(big, shape) ≤ typemax(Int) ||
         throw(ArgumentError("FieldSpace: the shape $shape is not a tuple of sizes"))
-    return map(Int, shape)
+    return nothing
 end
 
 basis(s::FieldSpace) = s.basis

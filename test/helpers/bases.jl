@@ -26,6 +26,20 @@ end
 FunctionSpacesBase.ndofs(t::MonomialTable) = ndofs(t.basis)
 Base.size(t::MonomialTable) = (length(t.x), length(t.y))
 
+# A correct table of functions of one variable, given by the matrix of their values. It serves the
+# operator (0,) only.
+struct MatrixTable{T} <: AbstractBasisTable{T, 1}
+    E::Matrix{T}
+end
+FunctionSpacesBase.ndofs(t::MatrixTable) = size(t.E, 2)
+Base.size(t::MatrixTable) = (size(t.E, 1),)
+function FunctionSpacesBase.eval_and_derivs!(u::Tuple, t::MatrixTable, c, ops::Tuple)
+    foreach(v -> v .= t.E * c, u)
+end
+function FunctionSpacesBase.assemble_dual!(c̄, t::MatrixTable, u::Tuple, ops::Tuple)
+    foreach(v -> c̄ .+= transpose(t.E) * v, u)
+end
+
 # The derivative of order d of x^a.
 power(x, a, d) = d > a ? zero(x) : prod((a - d + 1):a; init = 1) * x^(a - d)
 

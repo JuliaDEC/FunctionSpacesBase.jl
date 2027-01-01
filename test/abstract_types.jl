@@ -1,6 +1,7 @@
 using FunctionSpacesBase
 using FunctionSpacesBase: interface_violations
 using GeometricBase: GeometricBase
+using LinearAlgebra: norm
 using Test
 
 include("helpers/bases.jl")
@@ -47,6 +48,16 @@ kinds(t, ops = OPS) = [v.kind for v in interface_violations(t, ops)]
         # A table without a point, and a table with one.
         @test isempty(interface_violations(tabulate(b, (T[], T[1])), OPS))
         @test isempty(interface_violations(tabulate(b, (T[1] / 3, T[1] / 7)), OPS))
+    end
+
+    # The rows are orthogonal to the coefficients c that interface_violations uses, so the values
+    # Ec cancel to round-off and the dual does not. The tolerance has to cover the round-off of both.
+    @testset "values that cancel" begin
+        wave = T <: Complex ? cis : cos
+        c = T[wave(k + k^2 / 7) for k in 1:2]
+        E = T[sin(3q) for q in 1:5] * transpose([c[2], -c[1]])
+        @test norm(E * c) ≤ 10 * eps(real(T)) * norm(E) * norm(c)
+        @test isempty(interface_violations(MatrixTable{T}(E), ((0,),)))
     end
 
     # Each fault gives its own kind and no other, except that the dual of a table which evaluates
