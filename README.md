@@ -9,4 +9,17 @@ Shared interfaces for finite-dimensional function spaces in Julia: bases and the
 given points, layouts of several fields in one vector, and linear conditions on coefficients. The
 package defines no basis of its own; other packages implement the interfaces.
 
+```julia
+using FunctionSpacesBase
+
+# A matrix and a vector of coefficients in one state vector
+space = MultiFieldSpace((; ρ = FieldSpace{Float64}((3, 2)), p = FieldSpace{Float64}((2,))))
+layout = FieldLayout(space)
+u = zeros(length(layout))
+field_view(u, layout, :ρ) .= 1      # shares memory with u
+```
+
+The [documentation](https://JuliaDEC.github.io/FunctionSpacesBase.jl/dev/) has a manual, with a page on
+how a package implements a basis, and the mathematics of the interfaces.
+
 The package is under construction and is not registered.
