@@ -5,8 +5,9 @@ This page belongs to [`eval_and_derivs!`](@ref), [`assemble_dual!`](@ref) and
 
 A code such as `prop:transpose` on this page is the label of the same statement in the note
 *Three-dimensional MHD equilibria with nested surfaces: definitions and derivations*, section
-`sec:evaluation`. The note is not public. It treats real coefficients and writes ``\mathsf E_k`` for
-``E(\alpha_k)``, ``w_q`` for the weights ``\omega_q`` and ``\ell`` for ``F``.
+`sec:evaluation`. The note is not public. It treats real coefficients and a function ``F`` of class
+``C^2`` in the values ``u_k``, and writes ``\mathsf E_k`` for ``E(\alpha_k)``, ``w_q`` for the weights
+``\omega_q`` and ``\ell`` for ``F``.
 
 ## Setting
 

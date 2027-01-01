@@ -5,8 +5,8 @@ This page belongs to [`AffineSpace`](@ref) and its maps. ``\mathbb K`` is ``\mat
 
 A code such as `prop:affine` on this page is the label of the same statement in the note
 *Three-dimensional MHD equilibria with nested surfaces: definitions and derivations*, section
-`sec:affine`. The note is not public. It treats ``\mathbb K = \mathbb R`` and writes
-``\mathsf C, d, \mathsf P, z`` for ``B, b, E, y``.
+`sec:affine`. The note is not public. It treats ``\mathbb K = \mathbb R`` and a function ``W`` of class
+``C^2``, and writes ``\mathsf C, d, \mathsf P, z`` for ``B, b, E, y``.
 
 ## From conditions to unknowns
 
