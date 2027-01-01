@@ -308,7 +308,7 @@ function interface_violations(table::AbstractBasisTable{T, D}, ops::Tuple) where
     # The old content grows with the dual, so that its loss is not hidden by the tolerance.
     old = (1 + norm(c̄)) * c
     again = dual_onto(old, table, w, ops)
-    norm(again - old - c̄) ≤ tolerance * (norm(old) + norm(c̄)) ||
+    norm(again - old - c̄) ≤ tolerance * norm(old) + tolerance * norm(c̄) ||
         report(:assemble_dual!, :adds, "the result is not added to the old content of c̄")
 
     given = map(copy, w)

@@ -137,6 +137,15 @@ end
         integers, OPS)
 end
 
+# The tolerance stays finite when the norms of the old content and the dual are each finite while
+# their sum exceeds `floatmax(T)`.
+@testset "large finite norms whose sum overflows, $T" for T in (Float32, Float64)
+    s = (floatmax(T) / 3) * 2
+    t = tabulate(Monomials{T}((1, 0)), (T[-s, -s, s], T[0]))
+    @test isempty(interface_violations(t, ((0, 0),)))
+    @test kinds(with_fault(t, :overwrites), ((0, 0),)) == [:adds]
+end
+
 @testset "no prolongation between two kinds of basis" begin
     for (fine, coarse) in ((Monomials{Float64}((2, 2)), Cosines{Float64}(4)),
         (Cosines{Float64}(9), Monomials{Float64}((1, 1))),
