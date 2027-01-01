@@ -99,13 +99,17 @@ kinds(t, ops = OPS) = [v.kind for v in interface_violations(t, ops)]
 
     # A change of the input by one call does not enter the next comparison.
     @testset "a table that changes its input" begin
-        for f in (:eval_and_derivs!, :assemble_dual!)
-            v = only(interface_violations(ChangesInput(t, [f]), OPS))
-            @test (v.f, v.kind) === (f, :input)
+        v = only(interface_violations(ChangesInput(t, true, Int[]), OPS))
+        @test (v.f, v.kind) === (:eval_and_derivs!, :input)
+        # Each array of `u` alone.
+        for k in eachindex(OPS)
+            v = only(interface_violations(ChangesInput(t, false, [k]), OPS))
+            @test (v.f, v.kind) === (:assemble_dual!, :input)
         end
-        @test kinds(ChangesInput(t)) == [:input, :input]
-        @test kinds(ChangesInput(with_fault(t, :scaled))) == [:input, :transpose, :input]
-        @test kinds(ChangesInput(with_fault(t, :overwrites))) == [:input, :adds, :input]
+        all_inputs(table) = ChangesInput(table, true, collect(eachindex(OPS)))
+        @test kinds(all_inputs(t)) == [:input, :input]
+        @test kinds(all_inputs(with_fault(t, :scaled))) == [:input, :transpose, :input]
+        @test kinds(all_inputs(with_fault(t, :overwrites))) == [:input, :adds, :input]
     end
 
     @testset "the report" begin

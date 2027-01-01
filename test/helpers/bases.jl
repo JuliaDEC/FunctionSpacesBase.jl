@@ -42,22 +42,22 @@ function FunctionSpacesBase.assemble_dual!(c̄, t::MatrixTable, u::Tuple, ops::T
     foreach(v -> c̄ .+= transpose(t.F) * v, u)
 end
 
-# The results of `table`, but the functions named in `changed` set an input to zero, as a transform in
-# place can do: the evaluation the coefficients, and the dual the values of the last operator.
+# The results of `table`, but the functions set inputs to zero, as a transform in place can do: the
+# evaluation the coefficients, for `changes_c`, and the dual the arrays `u[k]` with `k` in `changed`.
 struct ChangesInput{T, D, S <: AbstractBasisTable{T, D}} <: AbstractBasisTable{T, D}
     table::S
-    changed::Vector{Symbol}
+    changes_c::Bool
+    changed::Vector{Int}
 end
-ChangesInput(t) = ChangesInput(t, [:eval_and_derivs!, :assemble_dual!])
 FunctionSpacesBase.ndofs(t::ChangesInput) = ndofs(t.table)
 Base.size(t::ChangesInput) = size(t.table)
 function FunctionSpacesBase.eval_and_derivs!(u::Tuple, t::ChangesInput, c, ops::Tuple)
     eval_and_derivs!(u, t.table, c, ops)
-    :eval_and_derivs! in t.changed && fill!(c, 0)
+    t.changes_c && fill!(c, 0)
 end
 function FunctionSpacesBase.assemble_dual!(c̄, t::ChangesInput, u::Tuple, ops::Tuple)
     assemble_dual!(c̄, t.table, u, ops)
-    :assemble_dual! in t.changed && fill!(last(u), 0)
+    foreach(k -> fill!(u[k], 0), t.changed)
 end
 
 # The derivative of order d of x^a.

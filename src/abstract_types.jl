@@ -262,7 +262,9 @@ array of values per operator, and the table gets copies of them. These faults ca
 - a table that evaluates a wrong function and assembles its transpose, because the test does not know
   the basis functions;
 - a small error of the transpose, where the terms of ``w_k^\\top E(\\mathrm{ops}_k)c`` nearly cancel.
-  An error of 1 % can pass in `Float32`, so test a table in `Float64` too.
+  An error of 1 % can pass in `Float32`, so test a table in `Float64` too;
+- a change of an input that occurs only for another list of operators, because the inputs are
+  compared for the whole list `ops`.
 
 Throws an `ArgumentError` if the element type of the table is not a concrete floating-point type, or
 if `ops` is empty or an entry of it is not a tuple of derivative orders, one per variable of the
