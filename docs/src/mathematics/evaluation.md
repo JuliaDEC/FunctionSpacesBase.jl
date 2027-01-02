@@ -3,6 +3,12 @@
 This page belongs to [`eval_and_derivs!`](@ref), [`assemble_dual!`](@ref) and
 [`FunctionSpacesBase.interface_violations`](@ref).
 
+A code such as `prop:transpose` on this page is the label of the same statement in the note
+*Three-dimensional MHD equilibria with nested surfaces: definitions and derivations*, section
+`sec:evaluation`. The note is not public. It treats real coefficients and a function ``F`` of class
+``C^2`` in the values ``u_k``, and writes ``\mathsf E_k`` for ``E(\alpha_k)``, ``w_q`` for the weights
+``\omega_q`` and ``\ell`` for ``F``.
+
 ## Setting
 
 Let ``\phi_1, \dots, \phi_n`` be functions of ``D`` variables on a domain ``\Omega``, and let
@@ -49,7 +55,7 @@ Let ``F`` be differentiable in its arguments ``u_{k,q}``. The chain rule gives, 
 ```
 
 because ``\partial u_{k,q}/\partial c_j = E(\alpha_k)_{qj}``. The sum over ``q`` is a product with the
-transposed matrix:
+transposed matrix (`prop:transpose`, the gradient in `eq:transpose`):
 
 ```math
 \nabla W(c) = \sum_{k=1}^m E(\alpha_k)^\top\,\bar u_k .
@@ -82,7 +88,7 @@ The transpose follows from the sum over all entries:
 
 With ``N`` points and ``n`` functions per direction, both maps cost ``O(N n^2 + N^2 n)`` operations
 in place of the ``O(N^2 n^2)`` of the full matrix. The same argument, one factor after the other, holds
-for more variables.
+for more variables. `prop:factorisation` (1) and (2) state it for three.
 
 ## The identity that the test uses
 
