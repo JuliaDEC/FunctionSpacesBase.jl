@@ -22,4 +22,4 @@ field_view(u, layout, :ρ) .= 1      # shares memory with u
 The [documentation](https://JuliaDEC.github.io/FunctionSpacesBase.jl/dev/) has a manual, with a page on
 how a package implements a basis, and the mathematics of the interfaces.
 
-The package is under construction and is not registered.
+The package is under construction: a minor version can change an interface.
